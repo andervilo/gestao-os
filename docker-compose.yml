@@ -1,0 +1,38 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: gestao_os_db
+    environment:
+      POSTGRES_DB: gestao_os
+      POSTGRES_USER: gestao
+      POSTGRES_PASSWORD: gestao
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gestao -d gestao_os"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: gestao_os_backend
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/gestao_os
+      DB_USERNAME: gestao
+      DB_PASSWORD: gestao
+      JWT_SECRET: gestaoOsSecretKeyMustBeAtLeast256BitsLongForHS256Algorithm!
+      JWT_EXPIRATION: 28800000
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
