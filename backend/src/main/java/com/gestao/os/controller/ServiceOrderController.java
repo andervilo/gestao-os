@@ -4,6 +4,7 @@ import com.gestao.os.model.dto.serviceorder.*;
 import com.gestao.os.model.enums.Priority;
 import com.gestao.os.model.enums.ServiceOrderItemStatus;
 import com.gestao.os.model.enums.ServiceOrderStatus;
+import com.gestao.os.service.ServiceOrderReportService;
 import com.gestao.os.service.ServiceOrderService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -26,6 +27,7 @@ import java.util.UUID;
 public class ServiceOrderController {
 
     private final ServiceOrderService service;
+    private final ServiceOrderReportService reportService;
 
     @GetMapping
     public ResponseEntity<Page<ServiceOrderResponse>> list(
@@ -46,6 +48,15 @@ public class ServiceOrderController {
     @GetMapping("/{id}")
     public ResponseEntity<ServiceOrderResponse> findById(@PathVariable UUID id) {
         return ResponseEntity.ok(service.findById(id));
+    }
+
+    @GetMapping("/{id}/pdf")
+    public ResponseEntity<byte[]> downloadPdf(@PathVariable UUID id) {
+        byte[] pdfBytes = reportService.generateServiceOrderPdf(id);
+        return ResponseEntity.ok()
+                .header("Content-Disposition", "attachment; filename=\"ordem_de_servico_" + id + ".pdf\"")
+                .header("Content-Type", "application/pdf")
+                .body(pdfBytes);
     }
 
     @PostMapping

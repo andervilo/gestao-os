@@ -62,4 +62,9 @@ export class ServiceOrderService {
     removePart(id: string, usageId: string): Observable<void> {
         return this.http.delete<void>(`${this.API_URL}/${id}/parts/${usageId}`);
     }
+
+    // Reports
+    downloadPdf(id: string): Observable<Blob> {
+        return this.http.get(`${this.API_URL}/${id}/pdf`, { responseType: 'blob' });
+    }
 }

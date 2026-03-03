@@ -53,7 +53,7 @@ import { ServiceOrder, ServiceOrderItem, PartUsage, Service, Part } from '../../
                             </div>
                         </div>
                         <div class="flex gap-2">
-                            <p-button label="Imprimir" icon="pi pi-print" [outlined]="true" severity="secondary" styleClass="rounded-xl"></p-button>
+                            <p-button label="Imprimir" icon="pi pi-print" [outlined]="true" severity="secondary" styleClass="rounded-xl" (click)="downloadPdf()" [loading]="downloadingPdf()"></p-button>
                             <p-select [options]="availableStatuses" [(ngModel)]="nextStatus" placeholder="Mudar Status" 
                                 class="w-60" (onChange)="onStatusChange($event)"></p-select>
                         </div>
@@ -251,7 +251,9 @@ export class ServiceOrderDetailsComponent implements OnInit {
     confirmationService = inject(ConfirmationService);
 
     os = signal<ServiceOrder | null>(null);
-    loading = signal(false);
+    loading = signal(true);
+    saving = signal(false);
+    downloadingPdf = signal(false);
     nextStatus: any = null;
 
     availableStatuses = [
@@ -298,9 +300,33 @@ export class ServiceOrderDetailsComponent implements OnInit {
     }
 
     onBack() {
-        this.router.navigate(['/service-orders']);
+        this.router.navigate(['/services']);
     }
 
+    downloadPdf() {
+        const id = this.os()?.id;
+        if (!id) return;
+
+        this.downloadingPdf.set(true);
+        this.osService.downloadPdf(id).subscribe({
+            next: (blob) => {
+                const url = window.URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `ordem_servico_${this.os()?.orderNumber || id}.pdf`;
+                link.click();
+                window.URL.revokeObjectURL(url);
+                this.downloadingPdf.set(false);
+            },
+            error: (err) => {
+                console.error('Erro ao baixar o PDF:', err);
+                // Notification service should be here in a real scenario
+                this.downloadingPdf.set(false);
+            }
+        });
+    }
+
+    // Status Management
     onStatusChange(event: any) {
         const osId = this.os()?.id;
         if (!osId) return;
