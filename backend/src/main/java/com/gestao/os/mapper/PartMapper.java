@@ -1,5 +1,6 @@
 package com.gestao.os.mapper;
 
+import com.gestao.os.model.dto.part.PartRequest;
 import com.gestao.os.model.dto.part.PartResponse;
 import com.gestao.os.model.entity.Part;
 import org.mapstruct.*;

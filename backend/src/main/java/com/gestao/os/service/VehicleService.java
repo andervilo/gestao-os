@@ -79,6 +79,14 @@ public class VehicleService {
         return mapper.toResponse(repo.save(vehicle));
     }
 
+    @Transactional(readOnly = true)
+    public VehicleResponse findByPlate(String plate) {
+        String formattedPlate = plate.replace("-", "").toUpperCase();
+        return repo.findByLicensePlate(formattedPlate)
+                .map(mapper::toResponse)
+                .orElseThrow(() -> new ResourceNotFoundException("Veículo com placa '" + plate + "' não encontrado"));
+    }
+
     @Transactional
     public VehicleResponse toggleActive(UUID id) {
         Vehicle vehicle = getOrThrow(id);

@@ -11,7 +11,7 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U gestao -d gestao_os"]
+      test: [ "CMD-SHELL", "pg_isready -U gestao -d gestao_os" ]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -32,6 +32,17 @@ services:
       JWT_EXPIRATION: 28800000
     ports:
       - "8080:8080"
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: gestao_os_frontend
+    ports:
+      - "8081:80"
+    depends_on:
+      - backend
     restart: unless-stopped
 
 volumes:

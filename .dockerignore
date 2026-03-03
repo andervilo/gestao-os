@@ -1,0 +1,18 @@
+# Git
+.git
+.gitignore
+
+# Frontend
+frontend/node_modules
+frontend/dist
+frontend/.angular
+
+# Backend
+backend/target
+backend/.mvn
+
+# Docker
+docker-compose.override.yml
+.idea
+.vscode
+*.log

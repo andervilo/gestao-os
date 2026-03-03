@@ -8,7 +8,7 @@ VALUES (
     gen_random_uuid(),
     'Administrador',
     'admin@gestao.com',
-    '$2a$12$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.',
+    '$2a$12$VRQlpiUFcdB5XKOmab4dHOewXxsQfT5Smysbdl.nXTrpTmO1mmNyK',
     'ADMIN',
     true,
     NOW(),

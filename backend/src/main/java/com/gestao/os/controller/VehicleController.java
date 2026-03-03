@@ -67,4 +67,9 @@ public class VehicleController {
     public ResponseEntity<VehicleResponse> toggleActive(@PathVariable UUID id) {
         return ResponseEntity.ok(service.toggleActive(id));
     }
+
+    @GetMapping("/plate/{plate}")
+    public ResponseEntity<VehicleResponse> findByPlate(@PathVariable String plate) {
+        return ResponseEntity.ok(service.findByPlate(plate));
+    }
 }
